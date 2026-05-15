@@ -1,0 +1,108 @@
+# ============================================================================
+# CanonSign — Stage 3 Configuration
+# Learnable Spatial Canonicalization for Sign Language Recognition
+# ============================================================================
+
+skeleton:
+  num_body_joints: 33
+  num_hand_joints: 21
+  num_face_joints: 0
+  use_hands: true
+  use_face: false
+  left_shoulder_idx: 11
+  right_shoulder_idx: 12
+  left_hip_idx: 23
+  right_hip_idx: 24
+  left_wrist_idx: 15
+  right_wrist_idx: 16
+  spatial_dims: 3
+
+normalization:
+  root_joint_mode: "shoulder_center"
+  scale_eps: 1.0e-8
+  scale_joint_pair: [11, 12]
+  enable_yaw_alignment: true
+  enable_pitch_alignment: false
+  orientation_reference_axis: "z"
+  enable_handedness_canon: true
+  handedness_mode: "auto"
+  motion_energy_window: 5
+
+encoder:
+  in_channels: 3
+  num_stgcn_blocks: 4
+  hidden_channels: [64, 128, 256, 256]
+  temporal_kernel_size: 9
+  temporal_stride: 1
+  temporal_padding: 4
+  embedding_dim: 256
+  projection_hidden_dim: 512
+  dropout: 0.3
+  use_residual: true
+  use_batch_norm: true
+  graph_strategy: "spatial"
+  learnable_adjacency: true
+  adjacency_init: "skeleton"
+
+loss:
+  lambda_cls: 1.0
+  lambda_canon: 0.5
+  lambda_contrast: 0.3
+  canon_norm: "l2"
+  temperature: 0.07
+  ntxent_weight: 1.0
+  triplet_margin: 1.0
+  triplet_weight: 0.5
+  hard_negative_mining: true
+  label_smoothing: 0.1
+
+dataset:
+  data_root: "./dataset"
+  max_seq_length: 300
+  min_seq_length: 10
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  batch_size: 32
+  num_workers: 4
+  pin_memory: true
+  prefetch_factor: 2
+  enable_augmentation: true
+  temporal_crop_ratio: 0.9
+  spatial_noise_std: 0.01
+  random_rotation_deg: 5.0
+
+training:
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  optimizer: "adamw"
+  momentum: 0.9
+  scheduler: "cosine"
+  warmup_epochs: 5
+  min_lr: 1.0e-6
+  step_size: 30
+  gamma: 0.1
+  num_epochs: 200
+  gradient_clip_norm: 1.0
+  use_mixed_precision: true
+  accumulation_steps: 1
+  checkpoint_dir: "./checkpoints"
+  save_every_n_epochs: 10
+  keep_top_k: 3
+  early_stopping_patience: 20
+  early_stopping_metric: "val_loss"
+  early_stopping_mode: "min"
+  log_dir: "./runs"
+  log_every_n_steps: 50
+  seed: 42
+  device: "auto"
+  multi_gpu: false
+  num_classes: 100
+
+visualization:
+  output_dir: "./visualizations"
+  tsne_perplexity: 30.0
+  tsne_n_iter: 1000
+  figure_dpi: 150
+  animation_fps: 30
+  colormap: "tab20"

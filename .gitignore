@@ -1,0 +1,77 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# ========================
+# Virtual Environments
+# ========================
+venv/
+env/
+.venv/
+.env/
+
+# ========================
+# Jupyter Notebooks
+# ========================
+.ipynb_checkpoints/
+
+# ========================
+# Model Weights & Checkpoints
+# ========================
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.h5
+*.pkl
+*.safetensors
+
+# ========================
+# TensorBoard / Training Runs
+# ========================
+runs/
+logs/
+events.out.tfevents.*
+
+# ========================
+# Dataset & Data Files
+# ========================
+dataset_dummy/
+data/
+*.csv
+*.npy
+*.npz
+*.json
+!canon_sign/default_config.yaml
+
+# ========================
+# IDE & Editor
+# ========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ========================
+# OS Files
+# ========================
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ========================
+# Misc
+# ========================
+.sixth/
+*.log
+*.tmp
