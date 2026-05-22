@@ -251,7 +251,7 @@ def save_checkpoint(
         checkpoint["scaler_state_dict"] = scaler.state_dict()
 
     torch.save(checkpoint, path)
-    print(f"[Checkpoint] Saved epoch {epoch} → {path}")
+    print(f"[Checkpoint] Saved epoch {epoch} -> {path}")
 
 
 def load_checkpoint(
@@ -430,7 +430,10 @@ def visualize_tsne(
         return
 
     print(f"[t-SNE] Computing with perplexity={perplexity}, n_iter={n_iter}...")
-    tsne = TSNE(n_components=2, perplexity=perplexity, n_iter=n_iter, random_state=42)
+    try:
+        tsne = TSNE(n_components=2, perplexity=perplexity, max_iter=n_iter, random_state=42)
+    except TypeError:
+        tsne = TSNE(n_components=2, perplexity=perplexity, n_iter=n_iter, random_state=42)
     coords = tsne.fit_transform(embeddings)  # [N, 2]
 
     unique_labels = np.unique(labels)
@@ -458,7 +461,7 @@ def visualize_tsne(
     os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else ".", exist_ok=True)
     plt.savefig(output_path, dpi=dpi, bbox_inches="tight")
     plt.close()
-    print(f"[t-SNE] Saved → {output_path}")
+    print(f"[t-SNE] Saved -> {output_path}")
 
 
 def visualize_canonicalization(
@@ -505,7 +508,7 @@ def visualize_canonicalization(
     os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else ".", exist_ok=True)
     plt.savefig(output_path, dpi=dpi, bbox_inches="tight")
     plt.close()
-    print(f"[Visualization] Saved → {output_path}")
+    print(f"[Visualization] Saved -> {output_path}")
 
 
 def visualize_similarity_heatmap(
@@ -560,7 +563,7 @@ def visualize_similarity_heatmap(
     os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else ".", exist_ok=True)
     plt.savefig(output_path, dpi=dpi, bbox_inches="tight")
     plt.close()
-    print(f"[Heatmap] Saved → {output_path}")
+    print(f"[Heatmap] Saved -> {output_path}")
 
 
 def export_skeleton_animation(
@@ -624,14 +627,14 @@ def export_skeleton_animation(
 
     try:
         anim.save(output_path, writer="ffmpeg", fps=fps, dpi=dpi)
-        print(f"[Animation] Saved → {output_path}")
+        print(f"[Animation] Saved -> {output_path}")
     except Exception as e:
         print(f"[Animation] Failed to save (ffmpeg needed): {e}")
         # Fallback: save as GIF
         gif_path = output_path.replace(".mp4", ".gif")
         try:
             anim.save(gif_path, writer="pillow", fps=fps, dpi=dpi)
-            print(f"[Animation] Saved as GIF → {gif_path}")
+            print(f"[Animation] Saved as GIF -> {gif_path}")
         except Exception as e2:
             print(f"[Animation] GIF fallback also failed: {e2}")
 

@@ -243,7 +243,7 @@ class OrientationAlignment(nn.Module):
             R_yaw = self._rotation_matrix_y(-yaw)  # [B, T, 3, 3]
 
             # Apply rotation: x_rot = x @ R^T  (equivalent to R @ x for row vectors)
-            # x: [B, T, J, 3] → [B*T, J, 3]  R: [B, T, 3, 3] → [B*T, 3, 3]
+            # x: [B, T, J, 3] -> [B*T, J, 3]  R: [B, T, 3, 3] -> [B*T, 3, 3]
             x_flat = x.reshape(B * T, J, C)                            # [B*T, J, 3]
             R_flat = R_yaw.reshape(B * T, 3, 3)                        # [B*T, 3, 3]
             x_flat = torch.bmm(x_flat, R_flat.transpose(1, 2))         # [B*T, J, 3]

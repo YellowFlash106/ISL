@@ -90,7 +90,7 @@ def random_rotation_augmentation(x: np.ndarray, max_deg: float = 5.0) -> np.ndar
         [0, 1, 0],
         [-sin_a, 0, cos_a],
     ], dtype=np.float32)
-    # x: [T, J, 3] → [T*J, 3] @ R^T → [T, J, 3]
+    # x: [T, J, 3] -> [T*J, 3] @ R^T -> [T, J, 3]
     T_frames, J, C = x.shape
     x_flat = x.reshape(-1, 3)
     x_rot = x_flat @ R.T

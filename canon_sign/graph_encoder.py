@@ -8,12 +8,12 @@ skeletal motion into a signer-invariant canonical latent geometry space.
 
 Architecture:
     Input Skeleton [B, T, J, 3]
-        → Spatial-Temporal Graph Convolution
-        → Temporal Convolution
-        → Residual ST-GCN Blocks (×N)
-        → Global Temporal Pooling
-        → Projection Head (MLP)
-        → Canonical Latent Embedding z [B, D]
+        -> Spatial-Temporal Graph Convolution
+        -> Temporal Convolution
+        -> Residual ST-GCN Blocks (×N)
+        -> Global Temporal Pooling
+        -> Projection Head (MLP)
+        -> Canonical Latent Embedding z [B, D]
 
 Key features:
     - ST-GCN style message passing over skeleton graph
@@ -83,10 +83,10 @@ def build_mediapipe_adjacency(
 
             # Connect hand root (wrist) to body wrist
             if hand_offset_idx == 0:
-                # Left hand → left wrist (body joint 15)
+                # Left hand -> left wrist (body joint 15)
                 body_wrist = skeleton_cfg.left_wrist_idx
             else:
-                # Right hand → right wrist (body joint 16)
+                # Right hand -> right wrist (body joint 16)
                 body_wrist = skeleton_cfg.right_wrist_idx
 
             if body_wrist < skeleton_cfg.num_body_joints and hand_start < J:
@@ -218,8 +218,8 @@ class SpatialGraphConv(nn.Module):
             A_eff = A_eff + self.A_learnable  # [J, J]
 
         # Graph convolution: multiply features with adjacency
-        # x: [B, C, T, J] → aggregate neighbor info
-        # A_eff: [J, J] → x @ A_eff^T = neighbor aggregation
+        # x: [B, C, T, J] -> aggregate neighbor info
+        # A_eff: [J, J] -> x @ A_eff^T = neighbor aggregation
         x = torch.einsum("bctj,jk->bctk", x, A_eff)  # [B, C_in, T, J]
 
         # Channel projection
@@ -239,7 +239,7 @@ class TemporalConv(nn.Module):
     independently, enabling the model to capture motion dynamics.
 
     Architecture:
-        Conv2d (kernel: [K, 1]) → BatchNorm → ReLU → Dropout
+        Conv2d (kernel: [K, 1]) -> BatchNorm -> ReLU -> Dropout
 
     Input:  [B, C_in, T, J]
     Output: [B, C_out, T, J]
@@ -294,11 +294,11 @@ class SpatialTemporalGraphConv(nn.Module):
 
     Architecture:
         Input
-          ├→ SpatialGraphConv → BN → ReLU
+          ├-> SpatialGraphConv -> BN -> ReLU
           │                         ↓
-          │                  TemporalConv → BN → Dropout
+          │                  TemporalConv -> BN -> Dropout
           │                         ↓
-          └────── Residual ────→ (+) → ReLU
+          └────── Residual ────-> (+) -> ReLU
                                   ↓
                                 Output
 
@@ -428,7 +428,7 @@ class ProjectionHead(nn.Module):
     canonical latent embedding space.
 
     Architecture:
-        Linear → BN → ReLU → Dropout → Linear
+        Linear -> BN -> ReLU -> Dropout -> Linear
 
     Input:  [B, C_in]
     Output: [B, embedding_dim]
@@ -497,15 +497,15 @@ class GraphCanonicalizationEncoder(nn.Module):
 
     Full Architecture:
         Input [B, T, J, 3]
-          → Reshape to [B, 3, T, J]
-          → Input BatchNorm
-          → ST-GCN Block 1 (3 → 64)
-          → ST-GCN Block 2 (64 → 128)
-          → ST-GCN Block 3 (128 → 256)
-          → ST-GCN Block 4 (256 → 256)
-          → Global Average Pooling (temporal + spatial)
-          → Projection Head (256 → 512 → 256)
-          → z_canonical [B, 256]
+          -> Reshape to [B, 3, T, J]
+          -> Input BatchNorm
+          -> ST-GCN Block 1 (3 -> 64)
+          -> ST-GCN Block 2 (64 -> 128)
+          -> ST-GCN Block 3 (128 -> 256)
+          -> ST-GCN Block 4 (256 -> 256)
+          -> Global Average Pooling (temporal + spatial)
+          -> Projection Head (256 -> 512 -> 256)
+          -> z_canonical [B, 256]
 
     Also provides a classification head for supervised training.
 
@@ -556,7 +556,7 @@ class GraphCanonicalizationEncoder(nn.Module):
                 )
             )
 
-        # ── Projection head → canonical embedding ──
+        # ── Projection head -> canonical embedding ──
         final_channels = channels[-1]
         self.projection_head = ProjectionHead(
             in_features=final_channels,
@@ -612,7 +612,7 @@ class GraphCanonicalizationEncoder(nn.Module):
         """
         B, T, J, C = x.shape
 
-        # ── Reshape: [B, T, J, C] → [B, C, T, J] ──
+        # ── Reshape: [B, T, J, C] -> [B, C, T, J] ──
         x = x.permute(0, 3, 1, 2).contiguous()  # [B, 3, T, J]
 
         # ── Input batch normalization ──
@@ -630,7 +630,7 @@ class GraphCanonicalizationEncoder(nn.Module):
         # ── Global Average Pooling ──
         if mask is not None:
             # Masked temporal average pooling
-            # mask: [B, T] → [B, 1, T, 1]
+            # mask: [B, T] -> [B, 1, T, 1]
             mask_expanded = mask.unsqueeze(1).unsqueeze(-1).float()  # [B, 1, T, 1]
             x = (x * mask_expanded).sum(dim=2) / mask_expanded.sum(dim=2).clamp(min=1)  # [B, C, J]
         else:
@@ -638,7 +638,7 @@ class GraphCanonicalizationEncoder(nn.Module):
 
         x = x.mean(dim=2)  # [B, C] — spatial pooling
 
-        # ── Projection head → canonical embedding ──
+        # ── Projection head -> canonical embedding ──
         z_canonical = self.projection_head(x)  # [B, D]
 
         # ── L2 normalize the embedding ──

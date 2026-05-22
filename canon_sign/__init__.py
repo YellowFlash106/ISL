@@ -11,15 +11,15 @@ canonicalization.
 
 Pipeline:
     3D Skeletal Graph
-        → Root-Centered Transformation
-        → Scale Normalization
-        → Orientation Alignment
-        → Handedness Canonicalization
-        → Graph Canonicalization Encoder
-        → Canonical Latent Geometry Space
-        → Canonical Consistency Learning
-        → Contrastive Canonicalization Learning
-        → Canonical Skeletal Representation
+        -> Root-Centered Transformation
+        -> Scale Normalization
+        -> Orientation Alignment
+        -> Handedness Canonicalization
+        -> Graph Canonicalization Encoder
+        -> Canonical Latent Geometry Space
+        -> Canonical Consistency Learning
+        -> Contrastive Canonicalization Learning
+        -> Canonical Skeletal Representation
 
 Author: CanonSign Research Team
 """
